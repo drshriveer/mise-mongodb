@@ -48,11 +48,17 @@ install_mongo() {
   local download_url=""
 
   [ "Linux" = "$(uname)" ] && platform="linux" || platform="osx"
-  [ "x86_64" = "$(uname -m)" ] && arch="x86_64" || [ "arm64" = "$(uname -m)" ] && arch="arm64" || arch="i686"
+  if [ "x86_64" = "$(uname -m)" ]; then
+    arch="x86_64"
+  elif [ "arm64" = "$(uname -m)" ]; then
+    arch="arm64"
+  else
+    arch="i686"
+  fi
   [ "linux" = "${platform}" ] && tempdir=$(mktemp -d asdf-mongodb.XXXX) || tempdir=$(mktemp -dt asdf-mongodb.XXXX)
 
   if [[ "linux" = "${platform}" ]]; then
-    local tag="${get_distro_tag}"
+    local tag="$(get_distro_tag)"
     # We also need to re-write the arch for arm64 to aarch64
     if [[ "arm64" == "${arch}" ]]; then
       arch="aarch64"
